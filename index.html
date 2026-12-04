@@ -155,7 +155,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .pop a{display:block;padding:10px 12px;border-radius:7px;font:500 15px/1.2 var(--serif);color:#3d3625;text-decoration:none}
 .pop a+a{border-top:1px solid #efe7d2}
 .pop a:hover,.pop a:focus-visible{background:#f4eedc}
-.tap{display:flex;flex-direction:column;align-items:center;gap:9px;margin:14px 0 0;font:italic 500 14px/1 var(--serif);color:#857a5e;transition:opacity .5s}
+.tap{display:flex;flex-direction:column;align-items:center;gap:9px;margin:14px 0 0;padding:0 18px;text-align:center;font:italic 500 13px/1.3 var(--serif);color:#857a5e;transition:opacity .5s}
 .tap i{width:6px;height:6px;border-radius:50%;background:#b39a62;animation:pulse 2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.6);opacity:.5}}
 .hero.open .tap{opacity:0}
@@ -623,6 +623,7 @@ footer p{margin:2px 0 0;font:italic 500 15px/1.4 var(--serif)}
         <div class="rod"><i></i></div>
         <button class="scroll-hit" id="scrollHit" aria-label="Open the invitation scroll"></button>
       </div>
+      <p class="tap" id="tapHint" aria-hidden="true"><i></i>Scroll down to unroll the scroll and see what’s inside</p>
     </div>
     <div class="pop" id="calPop" hidden>
       <a id="gLink" href="#" target="_blank" rel="noopener">Google Calendar</a>
