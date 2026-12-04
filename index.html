@@ -243,6 +243,9 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .hero.pk-go .hpk{animation:hpkwalk 8s linear .4s both}
 @keyframes hpkwalk{from{transform:translateX(-26%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.hero .hpk{transform:none}.hero.pk-go .hpk{animation:none}}
+.track.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+@media (hover:hover) and (pointer:fine){.track{cursor:grab}.track .ev-card,.track .ph-card{cursor:pointer}}
+#evDots i{cursor:pointer}
 .cover .mono{position:absolute;z-index:1;height:auto;pointer-events:none}
 .cover .pkfly{position:absolute;z-index:1;pointer-events:none;will-change:transform}
 .cover .pkfly img{display:block;width:100%;height:auto}
@@ -661,7 +664,11 @@ footer p{margin:2px 0 0;font:italic 500 15px/1.4 var(--serif)}
       <p class="sub">Swipe to see all four, tap one to open it</p>
     </header>
     <div class="track" id="evTrack" tabindex="0" aria-label="Celebration cards"></div>
-    <div class="dots" id="evDots" aria-hidden="true"></div>
+    <div class="nav">
+      <button class="arw" id="evPrev" aria-label="Previous celebration" disabled><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg></button>
+      <div class="dots" id="evDots"></div>
+      <button class="arw hi" id="evNext" aria-label="Next celebration"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg></button>
+    </div>
   </section>
 
   <!-- 6 · Pre-wedding shoot -->
@@ -1569,15 +1576,15 @@ const EVWASH = {
   vivah: [[180, 170, 40, 120, '#dcd2f0', .32], [128, 300, 50, 30, '#f6dbe2', .32]]
 };
 const swatch = e => `<span class="sw3">${e.sw.map(c => `<i style="background:${esc(c)}"></i>`).join('')}</span>`;
-const evTrack = $('#evTrack'), evDots = $('#evDots');
+const evTrack = $('#evTrack'), evDots = $('#evDots'), evPrev = $('#evPrev'), evNext = $('#evNext'); let evI = 0;
 evTrack.innerHTML = CONFIG.events.map((e, i) => `<article class="ev${i ? '' : ' on'}" data-i="${i}">
   <button class="ev-card" data-open="${i}" aria-label="Open ${esc(e.name)} details">${evCardHTML(e, i)}</button>
   <div class="ev-meta"><b>${esc(e.name)}</b><span>${esc(e.short)}</span>
     <button class="theme" data-theme="${i}" aria-describedby="tip${i}">${swatch(e)}<span><small>COLOUR THEME</small><em>${esc(e.theme)}</em></span>
       <span class="tip" id="tip${i}" role="tooltip">${esc(e.dress)}</span></button></div></article>`).join('');
-evDots.innerHTML = CONFIG.events.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('');
+evDots.innerHTML = CONFIG.events.map((e, i) => `<i class="${i ? '' : 'on'}" data-go="${i}" role="button" aria-label="Show ${esc(e.name)}"></i>`).join('');
 const evIO = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) { const i = +e.target.dataset.i; $$('.ev', evTrack).forEach((n, k) => n.classList.toggle('on', k === i)); $$('i', evDots).forEach((n, k) => n.classList.toggle('on', k === i)); }
+  if (e.isIntersecting) { const i = +e.target.dataset.i; $$('.ev', evTrack).forEach((n, k) => n.classList.toggle('on', k === i)); $$('i', evDots).forEach((n, k) => n.classList.toggle('on', k === i)); evI = i; evPrev.disabled = i === 0; evNext.disabled = i === CONFIG.events.length - 1; evPrev.classList.toggle('hi', i > 0); evNext.classList.toggle('hi', i < CONFIG.events.length - 1); }
 }), { root: evTrack, threshold: .7 });
 $$('.ev', evTrack).forEach(n => evIO.observe(n));
 evTrack.addEventListener('click', e => {
@@ -1600,6 +1607,19 @@ function keyScroll(track, items) {
   });
 }
 keyScroll(evTrack, () => $$('.ev', evTrack));
+const evGo = i => { const n = $$('.ev', evTrack)[i]; n && n.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest', inline: 'center' }); };
+evPrev.addEventListener('click', () => evGo(evI - 1)); evNext.addEventListener('click', () => evGo(evI + 1));
+evDots.addEventListener('click', e => { const d = e.target.closest('[data-go]'); d && evGo(+d.dataset.go); });
+/* on a computer: drag the cards with the mouse */
+$$('.track').forEach(t => {
+  let d = null;
+  t.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0) return; d = { x: e.clientX, s: t.scrollLeft, moved: false }; });
+  addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x; if (!d.moved && Math.abs(dx) > 5) { d.moved = true; t.classList.add('dragging'); } if (d.moved) { t.scrollLeft = d.s - dx; e.preventDefault(); } });
+  addEventListener('pointerup', () => { if (!d) return; const moved = d.moved; d = null; t.classList.remove('dragging');
+    if (moved) { const kids = [...t.children], mid = t.scrollLeft + t.clientWidth / 2; let best = kids[0], bd = 1e9; kids.forEach(k => { const c = k.offsetLeft + k.offsetWidth / 2, dd = Math.abs(c - mid); if (dd < bd) { bd = dd; best = k; } }); best && best.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      const block = ev => { ev.stopPropagation(); ev.preventDefault(); }; t.addEventListener('click', block, { capture: true, once: true }); setTimeout(() => t.removeEventListener('click', block, { capture: true }), 0); } });
+  t.addEventListener('dragstart', e => e.preventDefault());
+});
 
 /* event sheet */
 const evOv = $('#evOv'), evSheet = $('#evSheet'); let lastFocus = null;
