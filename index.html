@@ -264,12 +264,13 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .ev-sangeet .ev-name{font-size:10.2cqw;line-height:1.05;margin-top:3cqw}
 .ev-sangeet .ev-desc{max-width:100%}
 .ev-card .hbg .cvfx2{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
-.ev-txt.ev-vivah{left:9%;width:82%;top:18.5%}
+.ev-txt.ev-vivah{left:9%;width:82%;top:16%}
 .ev-vivah .ev-name{font-size:10.4cqw;white-space:nowrap;margin-top:3cqw}
 .ev-vivah .ev-place br{display:none}
 .ev-vivah .ev-desc{margin-top:2.4cqw}
 .ev-vivah .ev-desc{max-width:100%}
 .ev-vivah .ev-time,.ev-vivah .ev-place{font-size:5.2cqw;line-height:1.4}
+.ev-tag{margin:1.6cqw auto 0;font:italic 500 4.3cqw/1.3 var(--serif);color:#7a6a46;letter-spacing:.01em}
 .ev-txt.ev-haldi{left:12%;width:76%;top:17%}
 .ev-haldi .ev-desc{max-width:84%}
 .ev-haldi .ev-time,.ev-haldi .ev-place{font-size:5.3cqw}
@@ -823,7 +824,7 @@ const CONFIG = {
       theme: 'Jewel tones & sparkle', sw: ['#25306b', '#6a2b6c', '#c9a43c'],
       dress: 'Sapphire, amethyst, emerald and gold — bring the shimmer.',
       start: '2027-01-22T19:00', end: '2027-01-22T23:59' },
-    { key: 'vivah', name: 'Shubh Vivah', day: '23rd', sub: 'Jan 2027, Saturday', short: '23 Jan, 11:00 am',
+    { key: 'vivah', name: 'Shubh Vivah', tag: 'A sacred knot, a forever promise', day: '23rd', sub: 'Jan 2027, Saturday', short: '23 Jan, 11:00 am',
       desc: 'Join us as we welcome the baraat, exchange varmalas and walk seven magical, musical pheras',
       times: ['Baraat Swagat · 11:00 am', 'Varmala · 12:00 pm', 'followed by the Musical Pheras ♪'], place: ['at Bhansali Palace,', 'Raipur'],
       theme: 'Royal pastels', sw: ['#e8b3c1', '#c4bde6', '#bfe0cf'],
@@ -1568,7 +1569,7 @@ const EVIMG = { haldi: `<div class="hbg h3"><img class="hbg-bg" alt="" src="data
 const evCardHTML = (e, i) => EVIMG[e.key] ? EVIMG[e.key] + evTxt(e) : evTxt(e) + evArt(e, i);
 const evTxt = e => `<div class="ev-txt ev-${e.key}">
     <div class="ev-day">${esc(e.day.toUpperCase())}</div><div class="ev-sub">${esc(e.sub.toUpperCase())}</div>
-    <div class="ev-desc">${esc(e.desc)}</div><div class="ev-name">${esc(e.name.toUpperCase()).replace(' &amp; ', '<br><span class="amp">&amp;</span> ')}</div>
+    <div class="ev-desc">${esc(e.desc)}</div><div class="ev-name">${esc(e.name.toUpperCase()).replace(' &amp; ', '<br><span class="amp">&amp;</span> ')}</div>${e.tag ? `<div class="ev-tag">${esc(e.tag)}</div>` : ''}
     ${e.times.map(t => `<div class="ev-time">${esc(t)}</div>`).join('')}
     <div class="ev-place">${e.place.map(esc).join('<br> ')}</div></div>`;
 const evArt = (e, i) => `${(seed = 31 + i * 17, '')}${EVBACK[e.key] ? `<svg class="evback" viewBox="0 0 200 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(EVWASH[e.key] || []).map(w => wash(...w)).join('')}${EVBACK[e.key]()}</svg>` : ''}<svg viewBox="0 0 200 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${(EVBACK[e.key] ? '' : (EVWASH[e.key] || []).map(w => wash(...w)).join('')) + EVART[e.key]()}</svg>${EVFX[e.key] ? `<svg class="evfx" viewBox="0 0 200 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${EVFX[e.key]()}</svg>` : ''}`;
