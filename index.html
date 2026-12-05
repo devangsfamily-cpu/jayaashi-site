@@ -223,12 +223,12 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .ev-card .hbg .umb{left:61.38%;top:0;width:37.9%;transform-origin:50% .8%;animation:umbswing 5.5s ease-in-out infinite;will-change:transform}
 @keyframes umbswing{0%,100%{transform:rotate(-3.2deg)}50%{transform:rotate(3.2deg)}}
 @media (prefers-reduced-motion:reduce){.ev-card .hbg .umb{animation:none}}
-.ev-txt.ev-mayra{left:12%;width:76%;top:16.8%}
+.ev-txt.ev-mayra{left:18.5%;width:63%;top:14.6%}
 .ev-mayra .ev-place br{display:none}
-.ev-mayra .ev-day{font-size:10.5cqw}
-.ev-mayra .ev-desc{font-size:4cqw;margin-top:2.6cqw;max-width:100%}
+.ev-mayra .ev-day{font-size:10cqw}
+.ev-mayra .ev-desc{font-size:4.1cqw;margin-top:2.6cqw;max-width:100%}
 .ev-mayra .ev-time,.ev-mayra .ev-place{margin-top:2.2cqw}
-.ev-mayra .ev-name{font-size:8.6cqw;line-height:1.1;margin-top:3.4cqw}
+.ev-mayra .ev-name{font-size:10.4cqw;line-height:1.08;margin-top:3.6cqw}
 .ev-mayra .ev-name .amp{font-family:var(--serif);font-style:italic;font-size:.9em}
 .ev-card .hbg.h3{left:0;right:0;width:100%;transform:none;aspect-ratio:auto}
 .ev-card .hbg.h3 .hbg-bg{object-fit:cover}
@@ -281,7 +281,7 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .ev-card .blow i{position:absolute;width:var(--s);height:calc(var(--s) * .78);border-radius:60% 10% 60% 10%;background:radial-gradient(circle at 35% 30%,var(--c2),var(--c) 70%);box-shadow:inset -1px -1px 2px rgba(80,0,20,.25);opacity:0;will-change:transform,opacity}
 .ev-txt.ev-haldi{left:12%;width:76%;top:17%}
 .ev-haldi .ev-desc{max-width:84%}
-.ev-haldi .ev-time,.ev-haldi .ev-place{font-size:5.3cqw}
+.ev-haldi .ev-time,.ev-haldi .ev-place,.ev-mayra .ev-time,.ev-mayra .ev-place,.ev-sangeet .ev-time,.ev-sangeet .ev-place{font-size:5.3cqw}
 .ev-txt{position:absolute;left:2%;width:63%;top:15%;z-index:2;color:var(--ink)}
 .ev-day{font:400 13.5cqw/1 var(--caps);letter-spacing:.02em}
 .ev-sub{margin-top:1.4cqw;font:500 3.2cqw/1 var(--caps);letter-spacing:.24em;color:#7d7254}
@@ -1802,14 +1802,14 @@ requestAnimationFrame(() => setTimeout(() => { const c = $('#cover'); if (c) c.c
         const W = box.clientWidth, H = box.clientHeight;
         const dx = -side * W * (.08 + Math.random() * .34), up = H * (.2 + Math.random() * .24), fall = H * (.02 + Math.random() * .22);
         const r0 = Math.random() * 360, spin = (Math.random() < .5 ? -1 : 1) * (360 + Math.random() * 540);
-        const dur = 2600 + Math.random() * 1600, delay = Math.random() * 380;
+        const dur = 7000 + Math.random() * 3000, delay = Math.random() * 1400;
         p.animate([
           { transform: `translate(0,0) rotate(${r0}deg) scale(.6)`, opacity: 0 },
           { transform: `translate(${dx * .25}px,${-up * .7}px) rotate(${r0 + spin * .2}deg) scale(1)`, opacity: 1, offset: .14 },
           { transform: `translate(${dx * .6}px,${-up}px) rotate(${r0 + spin * .45}deg) scale(1)`, opacity: 1, offset: .32 },
           { transform: `translate(${dx * .85 + (Math.random() - .5) * 30}px,${-up * .35}px) rotate(${r0 + spin * .75}deg) scale(.95)`, opacity: .95, offset: .7 },
           { transform: `translate(${dx}px,${fall}px) rotate(${r0 + spin}deg) scale(.9)`, opacity: 0 }
-        ], { duration: dur, delay, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'forwards' }).onfinish = () => p.remove();
+        ], { duration: dur, delay, easing: 'cubic-bezier(.25,.6,.35,1)', fill: 'forwards' }).onfinish = () => p.remove();
       }
     });
   };
