@@ -1746,6 +1746,14 @@ const musicBtn = $('#musicBtn');
 Music.onchange = on => { const cm = $('#coverMusic'); if (cm) { cm.classList.toggle('on', on); cm.setAttribute('aria-pressed', String(on)); $('.lbl', cm).textContent = on ? 'Music playing · tap to pause' : 'Tap to play music'; } musicBtn.classList.toggle('on', on); musicBtn.setAttribute('aria-pressed', String(on)); musicBtn.setAttribute('aria-label', on ? 'Pause music' : 'Play music'); };
 musicBtn.addEventListener('click', () => { Music.touched = true; Music.playing ? Music.pause() : Music.play(); });
 hit.addEventListener('click', () => { if (!Music.touched) { Music.touched = true; Music.play(); } });
+/* start the music as soon as the browser allows: right away if autoplay is permitted, otherwise on the guest's first tap or key press anywhere */
+(() => {
+  const evs = ['pointerup', 'touchend', 'click', 'keydown'];
+  const off = () => evs.forEach(t => removeEventListener(t, first, true));
+  const first = e => { if (e.target.closest && e.target.closest('#musicBtn')) { off(); return; } off(); if (!Music.touched && !Music.playing) { Music.touched = true; Music.play(); } };
+  evs.forEach(t => addEventListener(t, first, true));
+  Music.play().then(() => { if (Music.playing) { Music.touched = true; off(); } });
+})();
 if (/[?&]audiotest/.test(location.search)) window.__music = Music;
 
 /* ---------- the cover plays its entrance as the page opens ---------- */
