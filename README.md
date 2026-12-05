@@ -1,5 +1,9 @@
 # Aashi & Jay
 
-Wedding invitation website for Aashi & Jay — 22–23 January 2027, Bhansali Palace, Raipur.
+Wedding invitation websites for Aashi & Jay — 22–23 January 2027, Bhansali Palace, Raipur.
 
-Served at https://jayaashi.com by a Cloudflare Worker that reads `index.html` from this repo.
+- `aashi/index.html` → https://jayaashi.com/aashi
+- `jay/index.html` → https://jayaashi.com/jay
+- `a/` → shared pictures and music (content-hashed file names), used by both pages
+
+Served by the `jayaashi` Cloudflare Worker, which reads these files from this repo.
