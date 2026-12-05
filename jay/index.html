@@ -1751,17 +1751,23 @@ const Music = (() => {
   function init() {
     el = new Audio(); el.src = MUSIC_SRC; el.loop = true; el.preload = 'none'; el.volume = 0; el.setAttribute('playsinline', '');
     Music.el = el;
+    el.addEventListener('playing', () => { playing = true; Music.onchange && Music.onchange(true); });
+    el.addEventListener('pause', () => { if (playing && !el.ended) { playing = false; Music.onchange && Music.onchange(false); } });
   }
   function ramp(to, ms, done) {
     clearInterval(fade); const from = el.volume, t0 = performance.now();
     fade = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); try { el.volume = from + (to - from) * k; } catch (_) {} if (k >= 1) { clearInterval(fade); done && done(); } }, 30);
   }
-  async function play() {
+  let busy = false;
+  function play() {
     wanted = true;
     if (!el) init();
-    try { await el.play(); } catch (_) { return; }
-    playing = true; ramp(VOL, 1200);
-    Music.onchange && Music.onchange(true);
+    if (el.error) { el.src = MUSIC_SRC + (MUSIC_SRC.includes('?') ? '&' : '?') + 'r=' + Date.now(); el.load(); }
+    if (busy) return Promise.resolve();
+    busy = true;
+    let pr; try { pr = el.play(); } catch (_) { busy = false; return Promise.resolve(); }   // must be called synchronously inside the tap
+    return Promise.resolve(pr).then(() => { busy = false; playing = true; ramp(VOL, 1200); Music.onchange && Music.onchange(true); },
+                                    () => { busy = false; });
   }
   function pause(keepWanted) {
     if (!keepWanted) wanted = false;
@@ -1775,15 +1781,18 @@ const Music = (() => {
 window.Music = Music;
 const musicBtn = $('#musicBtn');
 Music.onchange = on => { const cm = $('#coverMusic'); if (cm) { cm.classList.toggle('on', on); cm.setAttribute('aria-pressed', String(on)); $('.lbl', cm).textContent = on ? 'Music playing · tap to pause' : 'Tap to play music'; } musicBtn.classList.toggle('on', on); musicBtn.setAttribute('aria-pressed', String(on)); musicBtn.setAttribute('aria-label', on ? 'Pause music' : 'Play music'); };
-musicBtn.addEventListener('click', () => { Music.touched = true; Music.playing ? Music.pause() : Music.play(); });
-hit.addEventListener('click', () => { if (!Music.touched) { Music.touched = true; Music.play(); } });
-/* start the music as soon as the browser allows: right away if autoplay is permitted, otherwise on the guest's first tap or key press anywhere */
+/* music start rules — browsers (iPhones especially) only allow sound from inside a real tap, so:
+   • every tap/click/key press tries to start the music until it is actually playing (a failed try is retried on the next tap);
+   • the music button always toggles, and once a guest turns music off we never turn it back on for them. */
+let userOff = false;
+musicBtn.addEventListener('click', e => { e.stopPropagation(); if (Music.playing) { userOff = true; Music.pause(); } else { userOff = false; Music.play(); } });
+const tryStart = () => { if (!userOff && !Music.playing) Music.play(); };
+hit.addEventListener('click', tryStart);
 (() => {
-  const evs = ['pointerup', 'touchend', 'click', 'keydown'];
-  const off = () => evs.forEach(t => removeEventListener(t, first, true));
-  const first = e => { if (e.target.closest && e.target.closest('#musicBtn')) { off(); return; } off(); if (!Music.touched && !Music.playing) { Music.touched = true; Music.play(); } };
-  evs.forEach(t => addEventListener(t, first, true));
-  const tryAuto = () => Music.play().then(() => { if (Music.playing) { Music.touched = true; off(); } });
+  const evs = ['touchend', 'click', 'keydown'];
+  const onGesture = e => { if (e.target.closest && e.target.closest('#musicBtn')) return; tryStart(); };
+  evs.forEach(t => addEventListener(t, onGesture, true));
+  const tryAuto = () => { if (!userOff) Music.play(); };
   if (document.readyState === 'complete') tryAuto(); else addEventListener('load', tryAuto, { once: true });
 })();
 if (/[?&]audiotest/.test(location.search)) window.__music = Music;
