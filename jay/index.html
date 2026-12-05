@@ -270,6 +270,12 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .track.dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
 @media (hover:hover) and (pointer:fine){.track{cursor:grab}.track .ev-card,.track .ph-card{cursor:pointer}}
 #evDots i{cursor:pointer}
+#tapHint{cursor:pointer}
+.hero:not(.open).inview #paper{animation:scrollGlow 2.4s ease-in-out infinite}
+@keyframes scrollGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(201,164,90,0))}50%{filter:drop-shadow(0 0 10px rgba(201,164,90,.75))}}
+.hero:not(.open).inview .tap{animation:tapBob 2.4s ease-in-out infinite}
+@keyframes tapBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.hero #paper,.hero .tap{animation:none!important}}
 .cover .mono{position:absolute;z-index:1;height:auto;pointer-events:none}
 .cover .pkfly{position:absolute;z-index:1;pointer-events:none;will-change:transform}
 .cover .pkfly img{display:block;width:100%;height:auto}
@@ -666,7 +672,7 @@ footer p{margin:2px 0 0;font:italic 500 15px/1.4 var(--serif)}
         <div class="rod"><i></i></div>
         <button class="scroll-hit" id="scrollHit" aria-label="Open the invitation scroll"></button>
       </div>
-      <p class="tap" id="tapHint" aria-hidden="true"><i></i>Scroll down to unroll</p>
+      <p class="tap" id="tapHint" aria-hidden="true"><i></i>Tap the scroll to unroll</p>
     </div>
     <div class="pop" id="calPop" hidden>
       <a id="gLink" href="#" target="_blank" rel="noopener">Google Calendar</a>
@@ -1495,12 +1501,12 @@ function closeScroll() {
   isOpen = false; hero.classList.remove('open'); hit.hidden = false; hidePop(); setH();
 }
 hit.addEventListener('click', openScroll);
+$('#tapHint').addEventListener('click', () => { if (!Music.touched) { Music.touched = true; Music.play(); } openScroll(); });
 setH();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(setH);
 const heroRO = new ResizeObserver(() => { setH(); sizeCanvas(); }); heroRO.observe(hero);
 const heroIO = new IntersectionObserver(([e]) => {
-  if (e.intersectionRatio >= .6 && !isOpen) { clearTimeout(autoT); autoT = setTimeout(openScroll, 1500); }
-  else if (e.intersectionRatio < .6) clearTimeout(autoT);
+  hero.classList.toggle('inview', e.intersectionRatio >= .6);
   if (!e.isIntersecting && isOpen) closeScroll();
 }, { threshold: [0, .6] });
 heroIO.observe(hero);
