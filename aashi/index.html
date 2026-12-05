@@ -745,6 +745,7 @@ footer p{margin:2px 0 0;font:italic 500 15px/1.4 var(--serif)}
         <label class="sr" for="wName">Your name</label>
         <input class="field" id="wName" name="name" maxlength="60" placeholder="Your name" autocomplete="name">
         <label class="sr" for="wMsg">Message</label>
+        <input id="wHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
         <textarea class="field" id="wMsg" name="msg" maxlength="400" placeholder="Write a message for the couple"></textarea>
         <p class="err" id="wErr" role="alert"></p>
         <button class="btn" id="wBtn" type="submit"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M14.5 1.5L1.5 7l5 2 2 5 6-12.5zM6.5 9l8-7.5"/></svg><span>Send wishes</span></button>
@@ -1732,13 +1733,14 @@ wForm.addEventListener('submit', e => {
   if (!n || !m) { wErr.textContent = !n ? 'Please add your name.' : 'Please write a few words for the couple.'; (!n ? $('#wName') : $('#wMsg')).focus(); return; }
   wErr.textContent = '';
   wBtn.disabled = true; wBtn.innerHTML = '<span class="spin"></span><span>Sending…</span>';
-  setTimeout(() => {
+  const sent = fetch('https://jayaashi.com/aashi/api/wish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: n, wish: m, website: ($('#wHp') || {}).value || '' }), keepalive: true }).catch(() => {});
+  Promise.all([sent, new Promise(r => setTimeout(r, 900))]).then(() => {
     mine.unshift({ n, m }); store.set(mine);
     wList.prepend(wishLi({ n, m }));
     $('#wMsg').value = '';
     wBtn.disabled = false; wBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M14.5 1.5L1.5 7l5 2 2 5 6-12.5zM6.5 9l8-7.5"/></svg><span>Send wishes</span>';
     wOk.hidden = false; requestAnimationFrame(() => wOk.classList.add('show'));
-  }, 1100);
+  });
 });
 
 
