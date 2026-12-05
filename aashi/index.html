@@ -1727,15 +1727,23 @@ const wList = $('#wList'), wForm = $('#wishForm'), wBtn = $('#wBtn'), wOk = $('#
 function wishLi(w) { const li = document.createElement('li'); const q = document.createElement('q'); q.textContent = w.m; const c = document.createElement('cite'); c.textContent = w.n; li.append(q, c); return li; }
 function renderWishes() { wList.replaceChildren(...mine.concat(CONFIG.sampleWishes).map(wishLi)); }
 renderWishes();
+/* send a wish to the sheet; mark it sent only when the server confirms, and retry unsent ones on the next visit */
+function sendWish(w, hp) {
+  return fetch('https://jayaashi.com/aashi/api/wish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: w.n, wish: w.m, website: hp || '' }), keepalive: true })
+    .then(r => { if (r.ok) { w.s = 1; store.set(mine); } }).catch(() => {});
+}
+(() => { const retry = () => setTimeout(async () => { for (const w of mine.slice().reverse()) if (!w.s) await sendWish(w); }, 2500);
+  if (document.readyState === 'complete') retry(); else addEventListener('load', retry, { once: true }); })();
 wForm.addEventListener('submit', e => {
   e.preventDefault();
   const n = $('#wName').value.trim(), m = $('#wMsg').value.trim();
   if (!n || !m) { wErr.textContent = !n ? 'Please add your name.' : 'Please write a few words for the couple.'; (!n ? $('#wName') : $('#wMsg')).focus(); return; }
   wErr.textContent = '';
   wBtn.disabled = true; wBtn.innerHTML = '<span class="spin"></span><span>Sending…</span>';
-  const sent = fetch('https://jayaashi.com/aashi/api/wish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: n, wish: m, website: ($('#wHp') || {}).value || '' }), keepalive: true }).catch(() => {});
+  const w = { n, m };
+  const sent = sendWish(w, ($('#wHp') || {}).value || '');
   Promise.all([sent, new Promise(r => setTimeout(r, 900))]).then(() => {
-    mine.unshift({ n, m }); store.set(mine);
+    mine.unshift(w); store.set(mine);
     wList.prepend(wishLi({ n, m }));
     $('#wMsg').value = '';
     wBtn.disabled = false; wBtn.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M14.5 1.5L1.5 7l5 2 2 5 6-12.5zM6.5 9l8-7.5"/></svg><span>Send wishes</span>';
