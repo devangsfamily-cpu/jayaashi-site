@@ -217,6 +217,9 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
   padding:18px calc(50% - var(--cw) / 2) 22px}
 .track::-webkit-scrollbar{display:none}
 .track>*{flex:0 0 var(--cw);scroll-snap-align:center}
+/* a single celebration card is as wide as the other pages */
+.sec.single .track{display:block;overflow:visible;padding:18px 12px 22px;cursor:auto}
+.sec.single .ev-card{border-radius:14px}
 
 /* event cards */
 .ev{text-align:center;transition:opacity .5s,transform .5s}
@@ -1644,7 +1647,7 @@ function keyScroll(track, items) {
 }
 keyScroll(evTrack, () => $$('.ev', evTrack));
 const evGo = i => { const n = $$('.ev', evTrack)[i]; n && n.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest', inline: 'center' }); };
-if (CONFIG.events.length < 2) $('#celebrations .nav').style.display = 'none';
+if (CONFIG.events.length < 2) { $('#celebrations .nav').style.display = 'none'; $('#celebrations').classList.add('single'); }
 evPrev.addEventListener('click', () => evGo(evI - 1)); evNext.addEventListener('click', () => evGo(evI + 1));
 evDots.addEventListener('click', e => { const d = e.target.closest('[data-go]'); d && evGo(+d.dataset.go); });
 /* on a computer: drag the cards with the mouse */
