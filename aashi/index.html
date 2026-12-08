@@ -229,11 +229,10 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 /* ---------- section headers on the linen ---------- */
 .sec{position:relative;margin:30px -12px 30px;text-align:center}
 .sec-h{padding:0 24px}
-.track{--cw:calc(min(100vw, 460px) - 24px);display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
+.track{--cw:min(64vw,290px);display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;
   padding:18px calc(50% - var(--cw) / 2) 22px}
 .track::-webkit-scrollbar{display:none}
 .track>*{flex:0 0 var(--cw);scroll-snap-align:center}
-#evTrack .ev-card{border-radius:14px}
 
 /* event cards */
 .ev{text-align:center;transition:opacity .5s,transform .5s}
