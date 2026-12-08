@@ -184,6 +184,12 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 @keyframes pulse{50%{transform:scale(1.6);opacity:.5}}
 .hero.open .tap{opacity:0}
 .scroll-hit{position:absolute;inset:-14px -10%;z-index:4;border:0;background:transparent;border-radius:10px}
+/* tapping finger on the closed scroll; it fades away once the scroll is open */
+.finger{position:absolute;left:64%;top:46%;z-index:5;width:46px;height:46px;pointer-events:none;transition:opacity .4s,transform .4s}
+.finger svg{display:block;width:100%;height:100%;fill:#5b4a2c;filter:drop-shadow(0 0 1.5px #fff8e6) drop-shadow(0 0 1.5px #fff8e6) drop-shadow(0 3px 4px rgba(70,50,20,.35));transform-origin:45% 30%;animation:fingerTap 1.6s ease-in-out infinite}
+@keyframes fingerTap{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-2px,-5px) scale(.88)}55%{transform:translate(-2px,-5px) scale(.88)}}
+.hero.open .finger{opacity:0;transform:scale(.6)}
+@media (prefers-reduced-motion:reduce){.finger svg{animation:none}}
 .petals{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
 
 /* ---------- blessings + invitation ---------- */
@@ -687,6 +693,7 @@ footer p{margin:2px 0 0;font:italic 500 15px/1.4 var(--serif)}
         </div>
         <div class="rod"><i></i></div>
         <button class="scroll-hit" id="scrollHit" aria-label="Open the invitation scroll"></button>
+        <span class="finger" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg></span>
       </div>
       <p class="tap" id="tapHint" aria-hidden="true"><i></i>Tap the scroll to unroll</p>
     </div>
