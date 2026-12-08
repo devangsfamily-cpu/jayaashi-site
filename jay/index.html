@@ -185,8 +185,8 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .hero.open .tap{opacity:0}
 .scroll-hit{position:absolute;inset:-14px -10%;z-index:4;border:0;background:transparent;border-radius:10px}
 /* tapping finger on the closed scroll; it fades away once the scroll is open */
-.finger{position:absolute;left:64%;top:46%;z-index:5;width:46px;height:46px;pointer-events:none;transition:opacity .4s,transform .4s}
-.finger svg{display:block;width:100%;height:100%;fill:#5b4a2c;filter:drop-shadow(0 0 1.5px #fff8e6) drop-shadow(0 0 1.5px #fff8e6) drop-shadow(0 3px 4px rgba(70,50,20,.35));transform-origin:45% 30%;animation:fingerTap 1.6s ease-in-out infinite}
+.finger{position:absolute;left:55%;top:27%;z-index:5;width:32px;height:32px;pointer-events:none;transition:opacity .4s,transform .4s}
+.finger svg{display:block;width:100%;height:100%;fill:#a8916a;opacity:.92;filter:drop-shadow(0 0 1.2px #fffaf0) drop-shadow(0 2px 3px rgba(70,50,20,.22));transform-origin:45% 30%;animation:fingerTap 1.6s ease-in-out infinite}
 @keyframes fingerTap{0%,100%{transform:translate(0,0) scale(1)}40%{transform:translate(-2px,-5px) scale(.88)}55%{transform:translate(-2px,-5px) scale(.88)}}
 .hero.open .finger{opacity:0;transform:scale(.6)}
 @media (prefers-reduced-motion:reduce){.finger svg{animation:none}}
