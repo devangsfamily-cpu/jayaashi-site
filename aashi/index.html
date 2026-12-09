@@ -1817,50 +1817,20 @@ const Music = (() => {
   return { play, pause, get playing() { return playing; }, get analyser() { return null; }, touched: false, el: null, onchange: null };
 })();
 window.Music = Music;
-/* peacock call on the first page: plays (with a pause between calls) only while the cover is on screen, stops on page 2 */
-const PEACOCK_SRC = "a/38c856a822.mp3";
-const Peacock = (() => {
-  let el = null, unlocked = false, onCover = true, timer = 0, off = false, fade = 0;
-  const VOL = .6, GAP = 5000;
-  function init() {
-    el = new Audio(); el.src = PEACOCK_SRC; el.preload = 'auto'; el.volume = VOL; el.setAttribute('playsinline', '');
-    el.addEventListener('ended', () => { clearTimeout(timer); if (onCover && !off) timer = setTimeout(go, GAP); });
-  }
-  function go() {
-    if (!el) init(); if (off || !onCover) return;
-    clearInterval(fade); try { el.currentTime = 0; } catch (_) {} el.volume = VOL;
-    let p; try { p = el.play(); } catch (_) { return; }
-    if (p && p.then) p.then(() => { unlocked = true; }, () => {}); else unlocked = true;
-  }
-  function kick() { off = false; if (!unlocked && onCover) go(); }          // called inside a tap so the browser allows sound
-  function stop() {
-    clearTimeout(timer); if (!el || el.paused) return;
-    clearInterval(fade); const v0 = el.volume, t0 = performance.now();
-    fade = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / 450); try { el.volume = v0 * (1 - k); } catch (_) {} if (k >= 1) { clearInterval(fade); el.pause(); } }, 30);
-  }
-  function mute() { off = true; stop(); }
-  const cv = document.getElementById('cover');
-  if (cv && 'IntersectionObserver' in window) new IntersectionObserver(es => {
-    const r = es[es.length - 1].intersectionRatio; const was = onCover; onCover = r >= .35;
-    if (!onCover) stop(); else if (!was && unlocked && !off) { clearTimeout(timer); timer = setTimeout(go, 700); }
-  }, { threshold: [0, .35, .6] }).observe(cv);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
-  return { kick, mute };
-})();
 const musicBtn = $('#musicBtn');
 Music.onchange = on => { const cm = $('#coverMusic'); if (cm) { cm.classList.toggle('on', on); cm.setAttribute('aria-pressed', String(on)); $('.lbl', cm).textContent = on ? 'Music playing · tap to pause' : 'Tap to play music'; } musicBtn.classList.toggle('on', on); musicBtn.setAttribute('aria-pressed', String(on)); musicBtn.setAttribute('aria-label', on ? 'Pause music' : 'Play music'); };
 /* music start rules — browsers (iPhones especially) only allow sound from inside a real tap, so:
    • every tap/click/key press tries to start the music until it is actually playing (a failed try is retried on the next tap);
    • the music button always toggles, and once a guest turns music off we never turn it back on for them. */
 let userOff = false;
-musicBtn.addEventListener('click', e => { e.stopPropagation(); if (Music.playing) { userOff = true; Music.pause(); Peacock.mute(); } else { userOff = false; Music.play(); Peacock.kick(); } });
-const tryStart = () => { if (userOff) return; Peacock.kick(); if (!Music.playing) Music.play(); };
+musicBtn.addEventListener('click', e => { e.stopPropagation(); if (Music.playing) { userOff = true; Music.pause(); } else { userOff = false; Music.play(); } });
+const tryStart = () => { if (!userOff && !Music.playing) Music.play(); };
 hit.addEventListener('click', tryStart);
 (() => {
   const evs = ['touchend', 'click', 'keydown'];
   const onGesture = e => { if (e.target.closest && e.target.closest('#musicBtn')) return; tryStart(); };
   evs.forEach(t => addEventListener(t, onGesture, true));
-  const tryAuto = () => { if (!userOff) { Music.play(); Peacock.kick(); } };
+  const tryAuto = () => { if (!userOff) Music.play(); };
   if (document.readyState === 'complete') tryAuto(); else addEventListener('load', tryAuto, { once: true });
 })();
 if (/[?&]audiotest/.test(location.search)) window.__music = Music;
