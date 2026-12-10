@@ -118,14 +118,6 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .cover .c-date{position:absolute;left:0;right:0;top:68.4%;margin:0;text-align:center;z-index:1;font:700 clamp(10.5px,2.75cqw,14px)/1.2 Lato,"Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgba(120,50,10,.35)}
 .cover .c-date sup{font-size:.6em;letter-spacing:.05em}
 .cover .cv-fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}
-/* first page: a single sparkle that glints on the oval's upper-right rim */
-.cover .glint{position:absolute;left:64.06%;top:34.16%;z-index:3;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;opacity:0}
-.cover .glint::before,.cover .glint::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:14%;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(90deg,rgba(230,180,60,0),#f6d27a 30%,#fffdf2 50%,#f6d27a 70%,rgba(230,180,60,0));filter:drop-shadow(0 0 2px #e8b84a) drop-shadow(0 0 5px rgba(255,205,90,.9))}
-.cover .glint{background:radial-gradient(circle,rgba(255,250,225,.95) 0,rgba(246,205,110,.55) 18%,rgba(246,205,110,0) 42%)}
-.cover .glint::after{transform:translate(-50%,-50%) rotate(90deg)}
-.cover.play .glint{animation:glint 3.6s ease-in-out 4.2s infinite}
-@keyframes glint{0%,62%,100%{opacity:0;transform:scale(.1) rotate(0)}74%{opacity:1;transform:scale(1.15) rotate(35deg)}86%{opacity:0;transform:scale(.2) rotate(70deg)}}
-@media (prefers-reduced-motion:reduce){.cover.play .glint{animation:none}}
 /* scroll-down cue on the first page */
 .scrolldown{position:absolute;left:50%;bottom:2.2%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 20px 6px;border:0;border-radius:40px;cursor:pointer;transform:translateX(-50%);background:rgba(255,250,238,.88);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 0 0 1px rgba(168,132,63,.35),0 6px 16px -8px rgba(80,60,20,.45);color:#7d6230;font:italic 600 15px/1 var(--serif);letter-spacing:.06em;opacity:0;transition:opacity .6s}
 .cover.play .scrolldown{animation:sdIn .9s ease 3.9s forwards}
@@ -695,7 +687,6 @@ footer p{margin:2px 0 0;font:italic 500 15px/1.4 var(--serif)}
     <canvas class="mono" width="395" height="450" style="left:31.926%;top:30.574%;width:40.680%" data-tmax="3.55" data-c="a/c9e951a606.webp" data-t="a/1bc8c0cb12.png" aria-hidden="true"></canvas>
     <div class="pkfly" style="left:66.220%;top:78.073%;width:18.332%" aria-hidden="true"><img alt="" src="a/eb60c75a4e.webp"></div>
     <svg class="cv-fx" viewBox="0 0 360 600" preserveAspectRatio="xMidYMid slice" data-art="coverFx" aria-hidden="true"></svg>
-    <span class="glint" aria-hidden="true"></span>
     <button class="scrolldown" id="scrollDown" type="button" aria-label="Scroll down to see the invitation"><span class="sd-t">Scroll down</span><svg viewBox="0 0 40 34" aria-hidden="true"><path class="c1" d="M8 6 L20 16 L32 6"/><path class="c2" d="M8 17 L20 27 L32 17"/></svg></button>
   </section>
 
@@ -1826,20 +1817,47 @@ const Music = (() => {
   return { play, pause, get playing() { return playing; }, get analyser() { return null; }, touched: false, el: null, onchange: null };
 })();
 window.Music = Music;
+/* temple bells on the first page: start as the page opens, fade away once the guest reaches page 2 (and come back on the first page) */
+const BELLS_SRC = "a/4427cf29e0.mp3";
+const Bells = (() => {
+  let el = null, onCover = true, off = false, fade = 0, started = false;
+  const VOL = .7;
+  function init() { el = new Audio(); el.src = BELLS_SRC; el.preload = 'auto'; el.loop = true; el.volume = VOL; el.setAttribute('playsinline', ''); }
+  function ramp(to, ms, done) {
+    clearInterval(fade); const v0 = el.volume, t0 = performance.now();
+    fade = setInterval(() => { const k = Math.min(1, (performance.now() - t0) / ms); try { el.volume = v0 + (to - v0) * k; } catch (_) {} if (k >= 1) { clearInterval(fade); done && done(); } }, 30);
+  }
+  function play() {
+    if (!el) init(); if (off || !onCover) return;
+    let p; try { p = el.play(); } catch (_) { return; }
+    const ok = () => { started = true; ramp(VOL, 600); };
+    if (p && p.then) p.then(ok, () => {}); else ok();
+  }
+  function kick() { off = false; if (!el || el.paused) play(); }                 // called on load and inside taps
+  function stop() { if (!el || el.paused) return; ramp(0, 800, () => el.pause()); }
+  function mute() { off = true; stop(); }
+  const cv = document.getElementById('cover');
+  if (cv && 'IntersectionObserver' in window) new IntersectionObserver(es => {
+    const r = es[es.length - 1].intersectionRatio, was = onCover; onCover = r >= .35;
+    if (!onCover) stop(); else if (!was && started && !off) play();
+  }, { threshold: [0, .35, .6] }).observe(cv);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else if (onCover && started && !off) play(); });
+  return { kick, mute };
+})();
 const musicBtn = $('#musicBtn');
 Music.onchange = on => { const cm = $('#coverMusic'); if (cm) { cm.classList.toggle('on', on); cm.setAttribute('aria-pressed', String(on)); $('.lbl', cm).textContent = on ? 'Music playing · tap to pause' : 'Tap to play music'; } musicBtn.classList.toggle('on', on); musicBtn.setAttribute('aria-pressed', String(on)); musicBtn.setAttribute('aria-label', on ? 'Pause music' : 'Play music'); };
 /* music start rules — browsers (iPhones especially) only allow sound from inside a real tap, so:
    • every tap/click/key press tries to start the music until it is actually playing (a failed try is retried on the next tap);
    • the music button always toggles, and once a guest turns music off we never turn it back on for them. */
 let userOff = false;
-musicBtn.addEventListener('click', e => { e.stopPropagation(); if (Music.playing) { userOff = true; Music.pause(); } else { userOff = false; Music.play(); } });
-const tryStart = () => { if (!userOff && !Music.playing) Music.play(); };
+musicBtn.addEventListener('click', e => { e.stopPropagation(); if (Music.playing) { userOff = true; Music.pause(); Bells.mute(); } else { userOff = false; Music.play(); Bells.kick(); } });
+const tryStart = () => { if (userOff) return; Bells.kick(); if (!Music.playing) Music.play(); };
 hit.addEventListener('click', tryStart);
 (() => {
   const evs = ['touchend', 'click', 'keydown'];
   const onGesture = e => { if (e.target.closest && e.target.closest('#musicBtn')) return; tryStart(); };
   evs.forEach(t => addEventListener(t, onGesture, true));
-  const tryAuto = () => { if (!userOff) Music.play(); };
+  const tryAuto = () => { if (!userOff) { Music.play(); Bells.kick(); } };
   if (document.readyState === 'complete') tryAuto(); else addEventListener('load', tryAuto, { once: true });
 })();
 if (/[?&]audiotest/.test(location.search)) window.__music = Music;
