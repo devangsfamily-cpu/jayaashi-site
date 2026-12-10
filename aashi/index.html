@@ -118,14 +118,6 @@ button{cursor:pointer;-webkit-appearance:none;appearance:none}
 .cover .c-date{position:absolute;left:0;right:0;top:68.4%;margin:0;text-align:center;z-index:1;font:700 clamp(10.5px,2.75cqw,14px)/1.2 Lato,"Helvetica Neue",Arial,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px rgba(120,50,10,.35)}
 .cover .c-date sup{font-size:.6em;letter-spacing:.05em}
 .cover .cv-fx{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}
-/* first page: golden particles that shimmer, appear and fade */
-.cover .sparkles{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
-.sparkles i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);opacity:0;background:radial-gradient(circle,#fffbe6 0,#ffd768 30%,rgba(222,170,50,.6) 52%,rgba(222,170,50,0) 72%);border-radius:50%;filter:drop-shadow(0 0 3px rgba(255,214,110,.9));animation:sparkle var(--t) ease-in-out var(--d) infinite}
-.sparkles i.star{background:none}
-.sparkles i.star::before,.sparkles i.star::after{content:"";position:absolute;left:50%;top:50%;width:100%;height:16%;transform:translate(-50%,-50%);border-radius:50%;background:linear-gradient(90deg,rgba(243,207,106,0),#fff7d6 40%,#ffe08a 50%,#fff7d6 60%,rgba(243,207,106,0))}
-.sparkles i.star::after{transform:translate(-50%,-50%) rotate(90deg)}
-@keyframes sparkle{0%{opacity:0;transform:translateY(0) scale(.2) rotate(0)}35%{opacity:1;transform:translateY(-6px) scale(1) rotate(20deg)}55%{opacity:.85}100%{opacity:0;transform:translateY(-16px) scale(.3) rotate(45deg)}}
-@media (prefers-reduced-motion:reduce){.cover .sparkles{display:none}}
 /* scroll-down cue on the first page */
 .scrolldown{position:absolute;left:50%;bottom:2.2%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 20px 6px;border:0;border-radius:40px;cursor:pointer;transform:translateX(-50%);background:rgba(255,250,238,.88);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);box-shadow:0 0 0 1px rgba(168,132,63,.35),0 6px 16px -8px rgba(80,60,20,.45);color:#7d6230;font:italic 600 15px/1 var(--serif);letter-spacing:.06em;opacity:0;transition:opacity .6s}
 .cover.play .scrolldown{animation:sdIn .9s ease 3.9s forwards}
@@ -695,7 +687,6 @@ footer p{margin:2px 0 0;font:italic 500 15px/1.4 var(--serif)}
     <canvas class="mono" width="395" height="450" style="left:31.926%;top:30.574%;width:40.680%" data-tmax="3.55" data-c="a/c9e951a606.webp" data-t="a/1bc8c0cb12.png" aria-hidden="true"></canvas>
     <div class="pkfly" style="left:66.220%;top:78.073%;width:18.332%" aria-hidden="true"><img alt="" src="a/eb60c75a4e.webp"></div>
     <svg class="cv-fx" viewBox="0 0 360 600" preserveAspectRatio="xMidYMid slice" data-art="coverFx" aria-hidden="true"></svg>
-    <div class="sparkles" id="sparkles" aria-hidden="true"></div>
     <button class="scrolldown" id="scrollDown" type="button" aria-label="Scroll down to see the invitation"><span class="sd-t">Scroll down</span><svg viewBox="0 0 40 34" aria-hidden="true"><path class="c1" d="M8 6 L20 16 L32 6"/><path class="c2" d="M8 17 L20 27 L32 17"/></svg></button>
   </section>
 
@@ -1740,16 +1731,6 @@ evOv.addEventListener('click', e => { if (e.target.closest('[data-close]')) clos
   b.addEventListener('click', e => { e.stopPropagation(); $('#hero').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
   const chk = () => { if (cv.getBoundingClientRect().top < -60) { b.classList.add('gone'); removeEventListener('scroll', chk, true); } };
   addEventListener('scroll', chk, { capture: true, passive: true }); })();
-/* first page: scatter golden sparkles (fixed pattern, so it looks the same every visit) */
-(() => { const box = document.getElementById('sparkles'); if (!box) return;
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  let h = '';
-  for (let i = 0; i < 42; i++) {
-    const star = i % 3 === 0, x = 4 + rnd() * 92, y = 3 + rnd() * 92;
-    const sz = star ? 16 + rnd() * 12 : 7 + rnd() * 7;
-    h += `<i class="${star ? 'star' : ''}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--s:${sz.toFixed(1)}px;--t:${(2.6 + rnd() * 2.8).toFixed(2)}s;--d:${(-rnd() * 5).toFixed(2)}s"></i>`;
-  }
-  box.innerHTML = h; })();
 /* lightbox */
 const shotHTML = (f, full) => typeof f === 'function' ? `<svg viewBox="0 0 200 250" preserveAspectRatio="xMidYMid slice">${f()}</svg>` : `<img loading="lazy" decoding="async" src="${f.src}" alt="${esc(f.alt)}" style="object-position:${f.pos}${full ? ';object-fit:contain' : ''}" decoding="async">`;
 const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap'); let lbI = 0;
